@@ -32,7 +32,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.json && node tool/demo.mjs",
     "test": "npm run build && node --test test/*.test.mjs",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "prepare": "npm run build",
+    "check:examples": "tsc --noEmit --module nodenext --target es2020 --strict example/presets.ts example/playground.ts"
   },
   "devDependencies": {
     "typescript": "5.9.3"

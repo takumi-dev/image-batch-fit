@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Photo batch worker</title>
+<h1>Resize photos in a worker</h1>
+<label>Choose photos <input type="file" multiple accept="image/png,image/jpeg,image/webp"></label>
+<button disabled>Cancel</button>
+<p role="status">Up to 5 photos, 10 MB total.</p>
+<script type="module">
+const input = document.querySelector('input'), cancel = document.querySelector('button');
+const status = document.querySelector('p');
+let active;
+function finish(text) {
+  active?.terminate();
+  active = null;
+  status.textContent = text;
+  cancel.disabled = true;
+  input.disabled = false;
+  input.value = '';
+}
+cancel.onclick = () => finish('Canceled');
+input.onchange = () => {
+  const files = Array.from(input.files);
+  if (!files.length) return;
+  if (typeof OffscreenCanvas === 'undefined') return finish('Use the main thread example in this browser.');
+  const worker = new Worker(new URL('./fit-worker.js',import.meta.url),{type:'module'});
+  active=worker;
+  cancel.disabled=false;
+  input.disabled=true;
+  worker.onerror = e => { if (active===worker) finish(e.message || 'Worker failed'); };
+  worker.onmessage = ({data}) => {
+    if (active!==worker) return;
+    if (data.error) return finish(data.error.message);
+    if (data.result) return finish(data.result.totalBytes + ' bytes ready');
+    const {phase,done,total}=data.progress;
+    status.textContent = phase+' '+done+'/'+total;
+  };
+  worker.postMessage({files, options: {maxFiles:5,maxTotalBytes:10_000_000,maxFileBytes:3_000_000}});
+};
+</script></html>

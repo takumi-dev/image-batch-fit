@@ -20,7 +20,7 @@ label{display:block;font-size:13px;font-weight:650;color:#45445e}input,select{pa
 .row{padding:17px 0;border-bottom:1px solid #ececf5}.row:last-child{border-bottom:0;padding-bottom:0}.row img{width:88px;height:68px;object-fit:cover;border-radius:12px;background:#edecf8}.row div{flex:1;min-width:0}.row strong{font-size:15px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row small{font-size:13px;color:#66627e;display:block}.row a{min-width:65px}
 footer{font-size:13px;color:#686580;margin:20px 2px}.tip{color:#5a5675;font-size:12px;margin:12px 0 0}#msg.error{color:#ffc4bc}
 @media(max-width:755px){main{padding:18px 12px}.grid{grid-template-columns:1fr;gap:12px}section{padding:16px}.uploads{flex-wrap:wrap}.inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row{gap:10px}.row img{width:64px;height:60px}.row small{font-size:12px}h1{margin-top:26px}nav{font-size:16px}nav span{font-size:11px}h2{margin-bottom:10px}.uploads{display:flex;gap:8px;margin-bottom:14px}#samples{margin:0;flex:1}.summary{padding:15px}.tip{display:none}.row a{padding:9px}}
-</style></head><body><main>
+</style><style>.dx{border:1px solid #7774;background:#ffffffb3;border-radius:18px;padding:16px 18px;margin:22px 0;color:#28273a;font-size:14px}.dxrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.dx b{margin-right:auto}.dx select{display:inline-block;width:auto;padding:7px;border:1px solid #8885;margin:0 0 0 6px;border-radius:9px;background:white;font-size:14px}.dx button{color:#fff;background:#262538;padding:10px 20px;border-radius:30px;font-size:14px}.dx button:hover{background:#433a6b}.dx details{margin-top:9px}.dx summary{cursor:pointer}.dx textarea{width:100%;border:none;background:#1b1d2a;color:#efffeb;padding:14px;border-radius:12px;display:block;margin:12px 0 0;font:12px/1.6 monospace;white-space:pre;overflow:auto}.dx span{display:block;font-size:12px}</style></head><body><main>
 <nav><div><b class="brand">▧</b>Image Batch Fit</div><span>● On device</span></nav>
 <h1>One limit for every photo.</h1><p>Fit a set of photos into a single upload. Give the cover image extra room.</p>
 <div class="grid">
@@ -28,11 +28,16 @@ footer{font-size:13px;color:#686580;margin:20px 2px}.tip{color:#5a5675;font-size
 <button id="large" type="button" style="width:100%;margin:0 0 14px">Try 5 photos · 10 MB</button>
 <form id="options"><div class="inputs"><label>Total limit (KB)<input type="number" min="1" max="1000000" step="1" id="total" required value="480"></label><label>Per photo (KB)<input type="number" min="1" max="1000000" step="1" id="each" required value="240"></label></div>
 <label>Photo limit<input type="number" id="maxFiles" min="1" max="10000" value="5" required></label><label>Photo priority<select id="priority"><option value="2">First photo ×2</option><option value="1">Equal shares</option><option value="3">First photo ×3</option></select></label>
+<details style="margin-bottom:14px"><summary style="cursor:pointer;margin-bottom:8px">Encoding options</summary>
+<label>Format<select id="format"><option value="">Auto · JPEG if resized</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option><option value="image/avif">AVIF · requires encoder</option></select></label>
+<label>EXIF<select id="metadata"><option value="auto">Keep on originals only</option><option value="strip">Strip · always re-encode</option><option value="preserve">Preserve · JPEG only</option></select></label>
+<label>Minimum long edge (px)<input id="edge" type="number" min="1" max="30000" required value="480"></label>
+<label>Minimum quality<input id="quality" type="number" min=".01" max="1" step=".01" required value=".5"></label></details>
 <div class="actions"><button id="fit" type="submit">Fit photos</button><button type="button" hidden id="cancel">Stop</button></div></form>
 <p class="tip">1 KB = 1,000 bytes. Weights apply to the space available after reserving the smallest trial for each photo.</p></section>
 <section><div class="detail"><h2 id="count">Photos</h2><h2 id="before"></h2></div>
 <div class="summary" role="status"><small>Upload size</small><div id="result">Preparing…</div><div class="track"><div id="meter"></div></div><p id="msg">Building three sample landscapes locally.</p></div><div id="list"></div>
-</section></div><footer>Static JPEG, PNG and WebP · Originals are kept if they fit and may contain metadata. Re-encoded JPEGs use a white background. Nothing is uploaded.</footer>
+</section></div><aside class="dx"><div class="dxrow"><b>TypeScript · Upload helper</b><button type="button" id="copySource">Copy code</button></div><details><summary>View generated code</summary><textarea rows="11" id="code" readonly spellcheck="false" aria-label="Generated TypeScript code"></textarea></details><span id="copyStatus" role="status"></span></aside><footer>Static JPEG, PNG and WebP · Originals are kept if they fit and may contain metadata. Preserving EXIF can retain location and thumbnails. JPEG uses white behind transparent pixels. Nothing is uploaded.</footer>
 </main>
 <style>[hidden]{display:none!important}</style>
 <script type="module">
@@ -52,10 +57,10 @@ function rows(output){
    const img=document.createElement('img');img.src=url(file);img.alt='';img.loading='lazy';
    const info=document.createElement('div'),name=document.createElement('strong'),desc=document.createElement('small');
    name.textContent=original.name;
-   desc.textContent=pretty(original.size)+(output?' → '+pretty(file.size)+' · '+(file===original?'Original':'JPEG'):'');
+   desc.textContent=pretty(original.size)+(output?' → '+pretty(file.size)+' · '+(file===original?'Original':file.type.split('/')[1].toUpperCase()):'');
    info.append(name,desc);row.append(img,info);
    if(output){
-    const a=document.createElement('a');a.href=img.src;a.download=file===original?original.name:original.name.replace(/\.[^.]+$/,'')+'-fit.jpg';a.textContent='Save';a.setAttribute('aria-label','Save '+a.download); row.append(a)
+    const a=document.createElement('a');a.href=img.src;a.download=file===original?original.name:original.name.replace(/\.[^.]+$/,'')+'-fit.'+file.type.split('/')[1];a.textContent='Save';a.setAttribute('aria-label','Save '+a.download); row.append(a)
    }
    el('list').append(row);
  })
@@ -75,7 +80,7 @@ async function run(){
  el('fit').disabled=true;el('cancel').hidden=false;el('result').textContent='Processing…';
  try {
   const output=await fitImages(sources,{maxTotalBytes:total,maxFileBytes:Number(el('each').value)*1000,
-    weights:sources.map((_,i)=>i===0?Number(el('priority').value):1), minLongEdge:480, signal:token.signal,maxFiles:Number(el('maxFiles').value),
+    weights:sources.map((_,i)=>i===0?Number(el('priority').value):1), minLongEdge:+el('edge').value,minQuality:+el('quality').value,outputType:el('format').value||undefined,exif:el('metadata').value,signal:token.signal,maxFiles:Number(el('maxFiles').value),
     onProgress:({phase,done,total})=>{el('msg').textContent=(phase==='measure'?'Measuring ':'Fitting ')+done+' of '+total}});
   if(active!==token)return;
   rows(output);el('result').textContent=pretty(output.totalBytes)+' / '+pretty(total);
@@ -129,4 +134,39 @@ el('options').oninput=invalidate;
 el('files').onchange=e=>{if(!e.target.files.length)return;revision++;sources=Array.from(e.target.files);e.target.value='';invalidate();run()};
 el('samples').onclick=()=>samples();el('large').onclick=()=>samples(true);el('cancel').onclick=invalidate;window.addEventListener('pagehide',clearURLs);
 samples()
-</script></body></html>
+</script><script>
+const sourceArea=document.getElementById('code'),copyStatus=document.getElementById('copyStatus');
+function showSource(text){
+ sourceArea.value=text;
+ document.getElementById('copySource').disabled=!text;
+ copyStatus.textContent='';
+}
+document.getElementById('copySource').onclick=async()=>{
+ const value=sourceArea.value;
+ try{await navigator.clipboard.writeText(value);copyStatus.textContent='Copied to clipboard.'}
+ catch{
+  document.querySelector('.dx details').open=true;sourceArea.focus();sourceArea.select();
+  copyStatus.textContent='Code selected. Press Ctrl+C or ⌘C to copy.';
+ }
+};
+function dartString(s){return JSON.stringify(s).replaceAll('$',()=>String.fromCharCode(92)+'$').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')}
+function photoSource(){
+ const field=name=>document.getElementById(name).value;
+ if(!document.getElementById('options').checkValidity()){showSource('');return}
+ showSource(`import { fitImages } from 'image-batch-fit';
+
+export async function prepareUpload(files: File[]) {
+  return fitImages(files, {
+    maxTotalBytes: ${Number(field('total'))*1000},
+    maxFileBytes: ${Number(field('each'))*1000},
+    maxFiles: ${Number(field('maxFiles'))},
+    minLongEdge: ${Number(field('edge'))},
+    minQuality: ${Number(field('quality'))},
+    ${field('format')?'outputType: '+JSON.stringify(field('format'))+',\n    ':''}exif: '${field('metadata')}',
+    weights: files.map((_, i) => i === 0 ? ${field('priority')} : 1),
+  });
+}`);
+}
+document.getElementById('options').addEventListener('input',photoSource);
+document.getElementById('options').addEventListener('reset',()=>queueMicrotask(photoSource));
+photoSource();</script></body></html>

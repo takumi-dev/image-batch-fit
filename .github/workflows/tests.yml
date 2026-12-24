@@ -18,6 +18,7 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm ci --ignore-scripts
       - run: npm test
+      - run: npm run check:examples
       - run: git diff --exit-code -- docs/index.html
       - run: npm pack --dry-run
       - name: Test the offline demo in Chrome

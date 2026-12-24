@@ -8,13 +8,23 @@ Fit a set of photos under one upload limit and a per-file limit in the browser. 
 
 ## Try it in a minute
 
+Select a codec, control EXIF, or process files in a worker. Click **Copy code** in the demo to generate an upload helper from your current settings.
+
+[Customization & API](docs/API.md) · [Generated example](example/playground.ts) · [Benchmark](docs/API.md#reproduce-the-microbenchmark)
+
 Try the three sample landscapes at 480 KB total and 240 KB per file. Change priority to equal shares and click **Fit photos**. Output sizes depend on the browser encoder.
 
 Open [the single HTML file](docs/index.html) locally in a modern browser after downloading it. No sign-in, build or server is needed for the demo.
 
 ## Use it in an app
 
-Build the package from the tagged source with Node 22 or 24 and install the local tarball in your app. The shipped ESM includes TypeScript declarations.
+Install the tagged Git source with npm and Git. Keep install scripts enabled so npm can build the ESM and type declarations.
+
+```sh
+npm install github:takumi-dev/image-batch-fit#v0.1.0
+```
+
+For a local tarball, build with Node 22 or 24.
 
 ```sh
 git clone --depth 1 --branch v0.1.0 https://github.com/takumi-dev/image-batch-fit.git
@@ -45,35 +55,30 @@ async function prepare(files: File[]) {
 }
 ```
 
-Try the larger sample for a simulated receipt and four landscapes. Set `maxFiles: 5`, `maxFileBytes: 3_000_000`, and `maxTotalBytes: 10_000_000` for the same upload limits. [Sample presets](example/presets.ts) cover attachments, documents and listings.
-
 ## How it works
 
 1. Return originals immediately when all limits are satisfied.
-2. Measure a small JPEG for each image. Reserve the smaller of this trial and the original size. Reject an infeasible batch with `BudgetError`.
+2. Measure a small trial encode for each image. Reserve the smaller of this trial and the original size. Reject an infeasible batch with `BudgetError`.
 3. Distribute remaining bytes proportionally to the weights, redistributing excess from capped files.
-4. Search for a fitting long edge, then refine JPEG quality. Keep a measured fallback, even for encoders with irregular output sizes.
+4. Search for a fitting long edge, then refine encoding quality. Keep a measured fallback, even for encoders with irregular output sizes.
 
 The output has `files`, `budgets` and `totalBytes`. Successful results keep order and never exceed either byte limit. Size caps refer to payload bytes. Include separate allowances for multipart headers or Base64. Weights are relative claims on spare bytes. A doubled weight does not imply twice the final size or perceptual quality.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `maxTotalBytes` | required | Positive integer, summed file sizes |
-| `maxFiles` | unlimited | Reject larger batches before decoding images |
 | `maxFileBytes` | total limit | Positive integer for each file |
 | `weights` | all 1 | One positive value per file, up to 1,000,000 |
-| `minLongEdge` | 640 | Pixel floor for downscaling, capped at native size |
-| `minQuality` | 0.5 | Minimum requested JPEG quality in (0, 1] |
+| `minLongEdge` | 640 | Pixel floor, a number or one per image |
+| `minQuality` | 0.5 | Minimum requested quality in (0, 1] |
 | `signal` | none | AbortSignal checked between decode and encode operations |
 | `onProgress` | none | Receives phase, done and total during measurement and fitting |
-
-`FileCountError.excessCount` tells your UI how many photos exceed the count limit. For a total size failure, `BudgetError.suggestedRemovalIndices` lists one smallest-count removal option based on the fallback encodes. The suggestion ignores priority, and the host decides what to keep. For a single-file failure only the first offending index is known.
 
 `BudgetError.index` is zero-based for a per-file failure and undefined for a total failure. `requiredBytes` is the measured fallback size, not a theoretical minimum. Adjust limits, quality or resolution explicitly. No photo is dropped. The pure `allocateBytes(minimum, maximum, total, weights?)` function also works in Node.
 
 ## Browser requirements
 
-Use a modern browser with `createImageBitmap` and Canvas 2D `toBlob`. Supply static JPEG, PNG or WebP files with a valid MIME type. The fast path checks sizes and declared types only. Unchanged files retain metadata. Re-encoded images become JPEG with white behind transparency. Use the output MIME type when naming downloads. Animated images, HEIC, EXIF preservation and metadata scrubbing are outside scope. Decoding one large image can still consume significant memory. Enforce server-side upload checks independently.
+Use a modern browser with `createImageBitmap` and Canvas 2D `toBlob`. Supply static JPEG, PNG or WebP files with a valid MIME type. The fast path checks sizes and declared types only. Unchanged files retain metadata. By default, newly encoded images use JPEG with white behind transparency. See [format selection and EXIF controls](docs/API.md). Use the output MIME type when naming downloads. Animated images and HEIC are outside scope. Decoding one large image can still consume significant memory. Enforce server-side upload checks independently.
 
 ## Run the example
 
