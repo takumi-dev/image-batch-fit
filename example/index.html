@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Fit photos for upload</title>
+<h1>Attach photos</h1>
+<p>1,000,000 bytes total. At most 600,000 bytes each.</p>
+<input id="files" type="file" multiple accept="image/jpeg,image/png,image/webp">
+<p id="status" role="status"></p><div id="links"></div>
+<script type="module">
+  import { fitImages } from '../dist/index.js';
+  const input = document.querySelector('#files');
+  const status = document.querySelector('#status');
+  const links = document.querySelector('#links');
+  input.onchange = async () => {
+    input.disabled = true;
+    status.textContent = 'Fitting photos…';
+    for (const link of links.children) URL.revokeObjectURL(link.href);
+    links.replaceChildren();
+    try {
+      const result = await fitImages(Array.from(input.files), {
+        maxTotalBytes: 1_000_000,
+        maxFileBytes: 600_000
+      });
+      status.textContent = result.totalBytes + ' bytes';
+      result.files.forEach((blob, index) => {
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'photo-' + (index + 1) + '.' + blob.type.split('/')[1];
+        link.textContent = 'Save ' + link.download + ' ';
+        links.append(link);
+      });
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      input.disabled = false;
+    }
+  };
+</script></html>

@@ -1,0 +1,40 @@
+{
+  "name": "image-batch-fit",
+  "version": "0.1.0",
+  "description": "Fit a batch of photos into per-file and total byte limits in the browser, with weighted quality priorities.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/takumi-dev/image-batch-fit.git"
+  },
+  "keywords": [
+    "image-compression",
+    "upload",
+    "canvas",
+    "batch",
+    "typescript"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.ja.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node tool/demo.mjs",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

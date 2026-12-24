@@ -1,0 +1,32 @@
+name: Tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: git diff --exit-code -- docs/index.html
+      - run: npm pack --dry-run
+      - name: Test the offline demo in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/demo-test" --ignore-scripts --no-save playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/demo-test/node_modules" node tool/verify-demo.cjs
+      - name: Save the demo screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-${{ strategy.job-index }}
+          path: '*-demo.png'
+          retention-days: 7
