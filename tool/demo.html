@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Image Batch Fit · Upload planner</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title data-ja="Image Batch Fit · 写真の合計サイズを調整する">Image Batch Fit · Upload planner</title>
 <style>
 *{box-sizing:border-box}body{background:#f5f5fb;color:#171830;margin:0;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 main{max-width:1030px;padding:28px;margin:auto}nav,header,.row,.detail,.actions{display:flex;align-items:center;justify-content:space-between;gap:14px}
@@ -20,25 +20,47 @@ label{display:block;font-size:13px;font-weight:650;color:#45445e}input,select{pa
 .row{padding:17px 0;border-bottom:1px solid #ececf5}.row:last-child{border-bottom:0;padding-bottom:0}.row img{width:88px;height:68px;object-fit:cover;border-radius:12px;background:#edecf8}.row div{flex:1;min-width:0}.row strong{font-size:15px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row small{font-size:13px;color:#66627e;display:block}.row a{min-width:65px}
 footer{font-size:13px;color:#686580;margin:20px 2px}.tip{color:#5a5675;font-size:12px;margin:12px 0 0}#msg.error{color:#ffc4bc}
 @media(max-width:755px){main{padding:18px 12px}.grid{grid-template-columns:1fr;gap:12px}section{padding:16px}.uploads{flex-wrap:wrap}.inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row{gap:10px}.row img{width:64px;height:60px}.row small{font-size:12px}h1{margin-top:26px}nav{font-size:16px}nav span{font-size:11px}h2{margin-bottom:10px}.uploads{display:flex;gap:8px;margin-bottom:14px}#samples{margin:0;flex:1}.summary{padding:15px}.tip{display:none}.row a{padding:9px}}
+
+html:lang(ja) h1{line-height:1.35;letter-spacing:0;word-break:auto-phrase;text-wrap:balance;overflow-wrap:anywhere}
+#language{font:600 14px/1.6 system-ui;color:inherit;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+nav{flex-wrap:wrap;gap:10px}
+p.purpose{max-width:48em;line-height:1.65;margin:0 0 1em}h2.use-case{font-size:1.06rem;line-height:1.5;letter-spacing:normal;text-transform:none;margin:0 0 .35em;text-wrap:pretty}h2.use-case+p{margin-top:0;line-height:1.6}
 </style><style>.dx{border:1px solid #7774;background:#ffffffb3;border-radius:18px;padding:16px 18px;margin:22px 0;color:#28273a;font-size:14px}.dxrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.dx b{margin-right:auto}.dx select{display:inline-block;width:auto;padding:7px;border:1px solid #8885;margin:0 0 0 6px;border-radius:9px;background:white;font-size:14px}.dx button{color:#fff;background:#262538;padding:10px 20px;border-radius:30px;font-size:14px}.dx button:hover{background:#433a6b}.dx details{margin-top:9px}.dx summary{cursor:pointer}.dx textarea{width:100%;border:none;background:#1b1d2a;color:#efffeb;padding:14px;border-radius:12px;display:block;margin:12px 0 0;font:12px/1.6 monospace;white-space:pre;overflow:auto}.dx span{display:block;font-size:12px}</style></head><body><main>
-<nav><div><b class="brand">▧</b>Image Batch Fit</div><span>● On device</span></nav>
-<h1>One limit for every photo.</h1><p>Fit a set of photos into a single upload. Give the cover image extra room.</p>
+<nav><div><b class="brand">▧</b>Image Batch Fit</div><span data-ja="● 端末内で処理">● On device</span><a id="language" href="?lang=ja" lang="ja">日本語</a></nav>
+<h1 data-ja="写真をまとめて容量制限に合わせる">Fit photos within upload limits</h1>
+<p class="purpose" data-ja="複数の写真をアップロードする前に、ブラウザで1枚ごとと合計の容量を調整します。大きく見せたい写真に多めの容量を割り当てられます。">Prepare photos in the browser for both per-file and total upload limits. Reserve more bytes for images that need extra detail.</p>
+<h2 class="use-case" data-ja="使用例　掲載用の写真3枚を合計480 KB以内に収める">Example · Prepare three product photos for a 480 KB upload</h2>
+<p data-ja="1枚目を表紙にします。「配分の重み」を変えて「容量を調整」を押し、写真ごとの容量を比べてください。写真は外部に送信しません。">Change the weights to give the cover photo more space, then fit the photos and compare file sizes. Photos stay in your browser.</p>
 <div class="grid">
-<section><h2>Upload settings</h2><div class="uploads"><input id="files" type="file" accept="image/png,image/jpeg,image/webp" multiple><label class="choose" for="files">＋ Choose photos</label><button id="samples">Use samples</button></div>
-<button id="large" type="button" style="width:100%;margin:0 0 14px">Try 5 photos · 10 MB</button>
-<form id="options"><div class="inputs"><label>Total limit (KB)<input type="number" min="1" max="1000000" step="1" id="total" required value="480"></label><label>Per photo (KB)<input type="number" min="1" max="1000000" step="1" id="each" required value="240"></label></div>
-<label>Photo limit<input type="number" id="maxFiles" min="1" max="10000" value="5" required></label><label>Photo priority<select id="priority"><option value="2">First photo ×2</option><option value="1">Equal shares</option><option value="3">First photo ×3</option></select></label>
-<details style="margin-bottom:14px"><summary style="cursor:pointer;margin-bottom:8px">Encoding options</summary>
-<label>Format<select id="format"><option value="">Auto · JPEG if resized</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option><option value="image/avif">AVIF · requires encoder</option></select></label>
-<label>EXIF<select id="metadata"><option value="auto">Keep on originals only</option><option value="strip">Strip · always re-encode</option><option value="preserve">Preserve · JPEG only</option></select></label>
-<label>Minimum long edge (px)<input id="edge" type="number" min="1" max="30000" required value="480"></label>
-<label>Minimum quality<input id="quality" type="number" min=".01" max="1" step=".01" required value=".5"></label></details>
-<div class="actions"><button id="fit" type="submit">Fit photos</button><button type="button" hidden id="cancel">Stop</button></div></form>
-<p class="tip">1 KB = 1,000 bytes. Weights apply to the space available after reserving the smallest trial for each photo.</p></section>
-<section><div class="detail"><h2 id="count">Photos</h2><h2 id="before"></h2></div>
-<div class="summary" role="status"><small>Upload size</small><div id="result">Preparing…</div><div class="track"><div id="meter"></div></div><p id="msg">Building three sample landscapes locally.</p></div><div id="list"></div>
-</section></div><aside class="dx"><div class="dxrow"><b>TypeScript · Upload helper</b><button type="button" id="copySource">Copy code</button></div><details><summary>View generated code</summary><textarea rows="11" id="code" readonly spellcheck="false" aria-label="Generated TypeScript code"></textarea></details><span id="copyStatus" role="status"></span></aside><footer>Static JPEG, PNG and WebP · Originals are kept if they fit and may contain metadata. Preserving EXIF can retain location and thumbnails. JPEG uses white behind transparent pixels. Nothing is uploaded.</footer>
+<section><h2 data-ja="容量の設定">Upload settings</h2><div class="uploads"><input id="files" type="file" accept="image/png,image/jpeg,image/webp" multiple><label class="choose" for="files" data-ja="＋ 写真を選ぶ">＋ Choose photos</label><button id="samples" data-ja="サンプルに戻す">Use samples</button></div>
+<button id="large" type="button" style="width:100%;margin:0 0 14px" data-ja="写真5枚を10 MBで試す">Try 5 photos · 10 MB</button>
+<form id="options"><div class="inputs"><label><span data-ja="合計上限（KB）">Total limit (KB)</span><input type="number" min="1" max="1000000" step="1" id="total" required value="480"></label><label><span data-ja="1枚の上限（KB）">Per photo (KB)</span><input type="number" min="1" max="1000000" step="1" id="each" required value="240"></label></div>
+<label><span data-ja="最大枚数">Photo limit</span><input type="number" id="maxFiles" min="1" max="10000" value="5" required></label><label><span data-ja="配分の重み">Photo priority</span><select id="priority"><option value="2" data-ja="1枚目を2倍">First photo ×2</option><option value="1" data-ja="均等に配分">Equal shares</option><option value="3" data-ja="1枚目を3倍">First photo ×3</option></select></label>
+<details style="margin-bottom:14px"><summary style="cursor:pointer;margin-bottom:8px" data-ja="変換の詳細設定">Encoding options</summary>
+<label><span data-ja="出力形式">Format</span><select id="format"><option value="" data-ja="自動（縮小時はJPEG）">Auto · JPEG if resized</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option><option value="image/avif" data-ja="AVIF（エンコーダーが必要）">AVIF · requires encoder</option></select></label>
+<label>EXIF<select id="metadata"><option value="auto" data-ja="元画像のみ保持">Keep on originals only</option><option value="strip" data-ja="削除（常に再変換）">Strip · always re-encode</option><option value="preserve" data-ja="保持（JPEGのみ）">Preserve · JPEG only</option></select></label>
+<label><span data-ja="長辺の下限（px）">Minimum long edge (px)</span><input id="edge" type="number" min="1" max="30000" required value="480"></label>
+<label><span data-ja="画質の下限">Minimum quality</span><input id="quality" type="number" min=".01" max="1" step=".01" required value=".5"></label></details>
+<div class="actions"><button id="fit" type="submit" data-ja="容量を調整">Fit photos</button><button type="button" hidden id="cancel" data-ja="中止">Stop</button></div></form>
+<p class="tip" data-ja="1 KBは1,000バイトです。各画像の最小試行サイズを確保した後に、残りの容量を重みに応じて配分します。">1 KB = 1,000 bytes. Weights apply to the space available after reserving the smallest trial for each photo.</p></section>
+<section><div class="detail"><h2 id="count" data-ja="写真">Photos</h2><h2 id="before"></h2></div>
+<div class="summary" role="status"><small data-ja="変換後の合計">Upload size</small><div id="result" data-ja="準備中…">Preparing…</div><div class="track"><div id="meter"></div></div><p id="msg" data-ja="端末内で3枚の風景画像を作成中です。">Building three sample landscapes locally.</p></div><div id="list"></div>
+</section></div><aside class="dx"><div class="dxrow"><b data-ja="TypeScriptの使用例">TypeScript · Upload helper</b><button type="button" id="copySource" data-ja="コードをコピー">Copy code</button></div><details><summary data-ja="生成したコードを見る">View generated code</summary><textarea rows="11" id="code" readonly spellcheck="false" aria-label="Generated TypeScript code" data-aria-ja="生成したTypeScriptコード"></textarea></details><span id="copyStatus" role="status"></span></aside><footer data-ja="静止画のJPEG、PNG、WebPに対応。上限内ならメタデータを含む元画像を使う場合があります。EXIFを残すと位置情報やサムネイルも残ることがあります。JPEGでは透明部分が白くなります。外部送信はありません。">Static JPEG, PNG and WebP · Originals are kept if they fit and may contain metadata. Preserving EXIF can retain location and thumbnails. JPEG uses white behind transparent pixels. Nothing is uploaded.</footer>
 </main>
+<script>
+// URLで指定した言語を優先し、指定がなければブラウザの言語に合わせます。
+const japanese=(new URLSearchParams(location.search).get('lang')||navigator.language||'en').startsWith('ja');
+const localize=(en,ja)=>japanese?ja:en;
+if(japanese){
+ document.documentElement.lang='ja';
+ for(const node of document.querySelectorAll('[data-ja]'))node.textContent=node.dataset.ja;
+ for(const node of document.querySelectorAll('[data-aria-ja]'))node.setAttribute('aria-label',node.dataset.ariaJa);
+ const link=document.getElementById('language');
+ link.href='?lang=en';link.lang='en';link.textContent='English';
+}
+const labelsJa={"Sunrise": "朝日", "Alpine": "山並み", "Dunes": "砂丘", "Receipt": "領収書", "Forest": "森"};
+const displayName=value=>japanese?(labelsJa[value]??value):value;
+</script>
 <style>[hidden]{display:none!important}</style>
 <script type="module">
 /* IMAGE-BATCH-FIT */
@@ -49,18 +71,18 @@ function url(file){const link=URL.createObjectURL(file);urls.push(link);return l
 function clearURLs(){for(const link of urls)URL.revokeObjectURL(link);urls=[]}
 function rows(output){
  clearURLs();el('list').replaceChildren();
- el('count').textContent=sources.length+' photo'+(sources.length===1?'':'s');
- el('before').textContent=pretty(sources.reduce((a,x)=>a+x.size,0))+' original';
+ el('count').textContent=localize(sources.length+' photo'+(sources.length===1?'':'s'),sources.length+' 枚');
+ el('before').textContent=pretty(sources.reduce((a,x)=>a+x.size,0))+localize(' original','（変換前）');
  sources.forEach((original,i)=>{
    const file=output?.files[i]||original;
    const row=document.createElement('div');row.className='row';
    const img=document.createElement('img');img.src=url(file);img.alt='';img.loading='lazy';
    const info=document.createElement('div'),name=document.createElement('strong'),desc=document.createElement('small');
    name.textContent=original.name;
-   desc.textContent=pretty(original.size)+(output?' → '+pretty(file.size)+' · '+(file===original?'Original':file.type.split('/')[1].toUpperCase()):'');
+   desc.textContent=pretty(original.size)+(output?' → '+pretty(file.size)+' · '+(file===original?localize('Original','元画像'):file.type.split('/')[1].toUpperCase()):'');
    info.append(name,desc);row.append(img,info);
    if(output){
-    const a=document.createElement('a');a.href=img.src;a.download=file===original?original.name:original.name.replace(/\.[^.]+$/,'')+'-fit.'+file.type.split('/')[1];a.textContent='Save';a.setAttribute('aria-label','Save '+a.download); row.append(a)
+    const a=document.createElement('a');a.href=img.src;a.download=file===original?original.name:original.name.replace(/\.[^.]+$/,'')+'-fit.'+file.type.split('/')[1];a.textContent=localize('Save','保存');a.setAttribute('aria-label',localize('Save ','保存　')+a.download); row.append(a)
    }
    el('list').append(row);
  })
@@ -70,35 +92,40 @@ function cancelRun(){
  el('fit').disabled=false;el('cancel').hidden=true
 }
 function invalidate(){
- cancelRun();rows();el('meter').style.width='0%';el('result').textContent='Ready to fit';el('msg').className='';el('msg').textContent='Choose Fit photos to apply these limits.';
+ cancelRun();rows();el('meter').style.width='0%';el('result').textContent=localize('Ready to fit','準備完了');el('msg').className='';el('msg').textContent=localize('Choose Fit photos to apply these limits.','「容量を調整」で設定を適用します。');
 }
 async function run(){
  if(!sources.length||!el('options').reportValidity())return;
  invalidate();
  const token=new AbortController();active=token;
  const total=Number(el('total').value)*1000;
- el('fit').disabled=true;el('cancel').hidden=false;el('result').textContent='Processing…';
+ el('fit').disabled=true;el('cancel').hidden=false;el('result').textContent=localize('Processing…','処理中…');
  try {
   const output=await fitImages(sources,{maxTotalBytes:total,maxFileBytes:Number(el('each').value)*1000,
     weights:sources.map((_,i)=>i===0?Number(el('priority').value):1), minLongEdge:+el('edge').value,minQuality:+el('quality').value,outputType:el('format').value||undefined,exif:el('metadata').value,signal:token.signal,maxFiles:Number(el('maxFiles').value),
-    onProgress:({phase,done,total})=>{el('msg').textContent=(phase==='measure'?'Measuring ':'Fitting ')+done+' of '+total}});
+    onProgress:({phase,done,total})=>{el('msg').textContent=(phase==='measure'?localize('Measuring ','計測中 '):localize('Fitting ','調整中 '))+done+localize(' of ',' / ')+total}});
   if(active!==token)return;
   rows(output);el('result').textContent=pretty(output.totalBytes)+' / '+pretty(total);
   el('meter').style.width=100*output.totalBytes/total+'%';
-  el('msg').textContent='✓ Both limits met · '+output.totalBytes.toLocaleString('en-US')+' bytes · '+pretty(total-output.totalBytes)+' free';
+  el('msg').textContent=localize('✓ Both limits met · ','✓ 両方の上限内です · ')+output.totalBytes.toLocaleString('en-US')+localize(' bytes · ',' バイト · 残り ')+pretty(total-output.totalBytes)+localize(' free',' ');
  }catch(e){
    if(active!==token)return;
-   el('result').textContent=e instanceof BudgetError?'Increase the limit':'Could not fit photos';
-   el('msg').className='error';el('msg').textContent=e.message;
+   el('result').textContent=e instanceof BudgetError?localize('Increase the limit','上限を上げてください'):localize('Could not fit photos','変換できませんでした');
+   el('msg').className='error';el('msg').textContent=localize(e.message,
+    e instanceof BudgetError?(e.index===undefined?'合計':(e.index+1)+'枚目')+'の最小試行サイズは'+e.requiredBytes+'バイトです（上限'+e.limit+'バイト）。':
+    e instanceof FileCountError?'上限は'+e.limit+'枚です。'+e.excessCount+'枚減らしてください。':
+    e instanceof EncodingError?'このブラウザでは指定形式に変換できません。出力形式を変更してください。':
+    el('metadata').value==='preserve'?'EXIFの保持には、対応するJPEGの入出力が必要です。':
+    '画像と出力設定を確認してください。静止画のJPEG、PNG、WebPが利用できます。');
    if(e instanceof BudgetError && e.suggestedRemovalIndices.length){
-    el('msg').textContent+=' Try removing: '+e.suggestedRemovalIndices.map(i=>sources[i].name).join(', ')
+    el('msg').textContent+=localize(' Try removing: ',' 除外候補　')+e.suggestedRemovalIndices.map(i=>sources[i].name).join(', ')
    }
  }finally{if(active===token)cancelRun()}
 }
 async function samples(large=false){
  const stamp=++revision;cancelRun();
- const files=[];el('result').textContent='Preparing samples…';
- el('msg').textContent='Creating example images on this device.';el('fit').disabled=true;
+ const files=[];el('result').textContent=localize('Preparing samples…','サンプルを準備中…');
+ el('msg').textContent=localize('Creating example images on this device.','端末内でサンプル画像を作成中です。');el('fit').disabled=true;
  const palettes=[['Sunrise','#f7a989','#ffe7ad','#b35e5b','#70466b','#382e50'],['Alpine','#62bcda','#f8edc5','#568a98','#2b5f76','#193e54'],['Dunes','#8e81bc','#f6af90','#cf7357','#9b4560','#5b345e']];
  if(large)palettes.unshift(['Receipt','#ddd7d0','#f4f1ef','#dad6d0','#c9b9b1','#bbaba3'],['Forest','#9ec99f','#f1f4b5','#6ca68e','#447766','#19494a']);
  for(const [i,[name,sky,light,back,mid,front]] of palettes.entries()){
@@ -119,13 +146,13 @@ async function samples(large=false){
   }
   g.putImageData(data,0,0);
   if(name==='Receipt'){
-   g.fillStyle='#fffcf5';g.fillRect(455,80,590,840);g.fillStyle='#34263a';g.font='bold 42px monospace';g.fillText('SAMPLE RECEIPT',535,203);
+   g.fillStyle='#fffcf5';g.fillRect(455,80,590,840);g.fillStyle='#34263a';g.font='bold 42px monospace';g.fillText(localize('SAMPLE RECEIPT','領収書（見本）'),535,203);
    g.font='34px monospace';
-   ['FIELD NOTES   12.00','PENCILS        4.00','POSTCARDS      8.00','-------------------','TOTAL         24.00'].forEach((line,i)=>g.fillText(line,534,330+92*i));
+   [localize('FIELD NOTES   12.00','ノート      12.00'),localize('PENCILS        4.00','鉛筆         4.00'),localize('POSTCARDS      8.00','はがき       8.00'),'-------------------',localize('TOTAL         24.00','合計        24.00')].forEach((line,i)=>g.fillText(line,534,330+92*i));
   }
   const blob=await new Promise(resolve=>c.toBlob(resolve,large?'image/png':'image/jpeg',.96));c.width=c.height=0;
   if(stamp!==revision)return;
-  files.push(new File([blob],name+(large?'.png':'.jpg'),{type:blob.type}))
+  files.push(new File([blob],displayName(name)+(large?'.png':'.jpg'),{type:blob.type}))
  }
  sources=files;el('options').reset();if(large){el('total').value=10000;el('each').value=3000}await run()
 }
@@ -143,10 +170,10 @@ function showSource(text){
 }
 document.getElementById('copySource').onclick=async()=>{
  const value=sourceArea.value;
- try{await navigator.clipboard.writeText(value);copyStatus.textContent='Copied to clipboard.'}
+ try{await navigator.clipboard.writeText(value);copyStatus.textContent=localize('Copied to clipboard.','コピーしました')}
  catch{
   document.querySelector('.dx details').open=true;sourceArea.focus();sourceArea.select();
-  copyStatus.textContent='Code selected. Press Ctrl+C or ⌘C to copy.';
+  copyStatus.textContent=localize('Code selected. Press Ctrl+C or ⌘C to copy.','選択しました。Ctrl / ⌘ + C でコピー');
  }
 };
 function dartString(s){return JSON.stringify(s).replaceAll('$',()=>String.fromCharCode(92)+'$').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')}

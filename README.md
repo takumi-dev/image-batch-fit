@@ -1,12 +1,12 @@
 # Image Batch Fit
 
-Fit a set of photos under one upload limit and a per-file limit in the browser. Reserve more room for a cover photo with a single weight. No runtime dependencies.
+Prepare photos in the browser for both per-file and total upload limits. Reserve more bytes for images that need extra detail.
 
 [Try the demo](https://takumi-dev.github.io/image-batch-fit/) · [Copy the example](example/) · [日本語](README.ja.md) · [MIT](LICENSE)
 
-複数の写真を合計容量と1枚ごとの上限に合わせてブラウザ内で調整します。表紙だけに多めの容量を割り当てられます。
+## Example · Prepare three product photos for a 480 KB upload
 
-## Try it in a minute
+Reserve more space for the cover photo and compare it with an even split.
 
 Select a codec, control EXIF, or process files in a worker. Click **Copy code** in the demo to generate an upload helper from your current settings.
 
@@ -35,30 +35,64 @@ npm pack
 # npm install /path/to/image-batch-fit-0.1.0.tgz
 ```
 
+Build a multipart form for a listing with extra space for the first photo. Call `prepare` after selecting at least one image and submit the returned form to your own endpoint.
+
 ```ts
-import { fitImages, BudgetError } from 'image-batch-fit';
+import { fitImages } from 'image-batch-fit';
 
 async function prepare(files: File[]) {
-  try {
-    const result = await fitImages(files, {
-      maxTotalBytes: 2_000_000,
-      maxFileBytes: 900_000,
-      weights: files.map((_, i) => i === 0 ? 2 : 1),
-    });
-    return result.files;
-  } catch (error) {
-    if (error instanceof BudgetError) {
-      console.warn(error.index, error.requiredBytes, error.limit);
-    }
-    throw error;
-  }
+  const batch = await fitImages(files, {
+    maxTotalBytes: 480000, maxFileBytes: 240000, maxFiles: 3,
+    weights: files.map((_, i) => i === 0 ? 2 : 1),
+    outputType: 'image/jpeg', exif: 'strip',
+  });
+  const form = new FormData();
+  batch.files.forEach((file, i) => form.append('photos', file, 'photo-' + (i + 1) + '.jpg'));
+  return form;
 }
+```
+
+## Check a file selection before uploading
+
+Add `<input type="file" multiple>` to the page. Exceeding `maxFiles` raises `FileCountError` before conversion. It reports `count`, `limit` and `excessCount`. On budget failure, `suggestedRemovalIndices` lists zero-based candidates to remove. Let the user decide which files to keep.
+
+```ts
+import { fitImages, FileCountError, BudgetError } from 'image-batch-fit';
+
+const input = document.querySelector<HTMLInputElement>('input[type=file]')!;
+input.onchange = async () => {
+  const files = Array.from(input.files ?? []);
+  if (!files.length) return;
+  try {
+    const result = await fitImages(files, { maxFiles: 3, maxTotalBytes: 500000 });
+    console.log(result.files, result.totalBytes);
+  } catch (error) {
+    if (error instanceof FileCountError) console.warn(error.excessCount);
+    else if (error instanceof BudgetError) console.warn(error.suggestedRemovalIndices);
+    else throw error;
+  }
+};
+```
+
+Set `outputType` to `image/jpeg`, `image/webp` or `image/avif`. Compare `requested` and `received` on `EncodingError`. To replace the default `encodeCanvas`, pass an `encode` function accepting `{ bitmap, width, height, type, quality, index, signal }` and returning `Promise<Blob>`.
+
+For allocation alone, reserve 100 bytes per file and split the remaining 300 in a 2:1 ratio.
+
+Use `onProgress({ phase, done, total })` to display separate counts for measurement (`measure`) and fitting (`fit`).
+
+Save the following block as `example.mts` in your app and run `node example.mts` with Node.js 22.18 or later. The last comment shows the expected output.
+
+```ts
+import { allocateBytes } from 'image-batch-fit';
+
+const budgets = allocateBytes([100, 100], [500, 500], 500, [2, 1]);
+console.log(budgets.join(',')); // => 300,200
 ```
 
 ## How it works
 
-1. Return originals immediately when all limits are satisfied.
-2. Measure a small trial encode for each image. Reserve the smaller of this trial and the original size. Reject an infeasible batch with `BudgetError`.
+1. Return originals when all limits are satisfied and no format conversion or EXIF stripping is required.
+2. Measure a small trial encode for each image. Use the smaller of the trial and the original size when the original is allowed, or the trial size otherwise. Reject an infeasible batch with `BudgetError`.
 3. Distribute remaining bytes proportionally to the weights, redistributing excess from capped files.
 4. Search for a fitting long edge, then refine encoding quality. Keep a measured fallback, even for encoders with irregular output sizes.
 
@@ -68,6 +102,10 @@ The output has `files`, `budgets` and `totalBytes`. Successful results keep orde
 | --- | --- | --- |
 | `maxTotalBytes` | required | Positive integer, summed file sizes |
 | `maxFileBytes` | total limit | Positive integer for each file |
+| `maxFiles` | unlimited | Positive integer, maximum number of files |
+| `outputType` | JPEG on re-encode | An explicit type forces conversion of other formats |
+| `exif` | `auto` | `strip` re-encodes and `preserve` copies JPEG metadata |
+| `encode` | `encodeCanvas` | Custom encoding function |
 | `weights` | all 1 | One positive value per file, up to 1,000,000 |
 | `minLongEdge` | 640 | Pixel floor, a number or one per image |
 | `minQuality` | 0.5 | Minimum requested quality in (0, 1] |

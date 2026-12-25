@@ -11,7 +11,7 @@ async function main() {
     const page = await browser.newPage({ viewport: { width: 375, height: 812 } });
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto(pathToFileURL(resolve('docs/index.html')).href);
+    await page.goto(pathToFileURL(resolve('docs/index.html')).href + '?lang=en');
     await page.getByText(/Both limits met/).waitFor();
     assert.equal(await page.getByRole('link', { name: /Save/ }).count(), 3);
     const sizes = await page
